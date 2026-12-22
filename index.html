@@ -1072,7 +1072,7 @@
         let gameCanvasHeight = 368;
         let isNearLimit = false;
         let isResettingMerge = false;
-        const LIMIT_LINE_Y = 78; // ระยะเส้นขีดจำกัดจากด้านบนถุง
+        const LIMIT_LINE_Y = 42; // ขยับเส้นขีดจำกัดให้สูงขึ้น
 
         // สร้างแถบปุ่มระดับ BMI ด้านล่างมินิเกม (ใช้รูป SVG มะเขือเทศเดียวกับหน้า BMI)
         function renderBmiTierButtons() {
@@ -1240,28 +1240,41 @@
                             b.x += nx * overlap;
                             b.y += ny * overlap;
                             a.vx -= nx * 0.2;
+                            a.vy -= ny * 0.2;
                             b.vx += nx * 0.2;
+                            b.vy += ny * 0.2;
                         }
                     }
                 }
             }
 
+            // อัปเดตรายการน้องมะเขือเทศหลังการรวมร่าง (ลบตัวที่ถูก merge แล้ว และเพิ่มตัวใหม่)
             if (toAdd.length > 0) {
                 mergePieces = mergePieces.filter(p => !p.merged).concat(toAdd);
             }
 
-            // ตรวจสอบเส้นขีดจำกัด (นับเฉพาะชิ้นที่หย่อนลงมาแล้วเกิน ~45 เฟรม เพื่อไม่ให้จับตอนกำลังตกลงมา)
+            // ตรวจสอบเส้นขีดจำกัด (นับเฉพาะชิ้นที่เลยเส้นค้างไว้นานพอ ไม่นับชิ้นที่แค่เด้งผ่านชั่วคราว)
             let near = false;
             let crossed = false;
             for (const p of mergePieces) {
-                if ((p.age || 0) < 45) continue;
+                if ((p.age || 0) < 45) {
+                    p.overLineFrames = 0;
+                    continue;
+                }
                 const topY = p.y - p.radius;
                 if (topY < LIMIT_LINE_Y) {
-                    crossed = true;
-                    break;
-                }
-                if (topY < LIMIT_LINE_Y + 42) {
+                    p.overLineFrames = (p.overLineFrames || 0) + 1;
                     near = true;
+                    // ต้องเลยเส้นค้างไว้เกิน 36 เฟรม (~0.6 วินาที) ถึงจะถือว่าแพ้
+                    if (p.overLineFrames >= 36) {
+                        crossed = true;
+                        break;
+                    }
+                } else {
+                    p.overLineFrames = 0;
+                    if (topY < LIMIT_LINE_Y + 42) {
+                        near = true;
+                    }
                 }
             }
             isNearLimit = near || crossed;
