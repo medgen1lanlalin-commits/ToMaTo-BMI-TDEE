@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToMaTo! BMI & TDEE - ปลูกน้องเทศกันเถอะ</title>
+    <!-- นำเข้า Tailwind CSS สำหรับจัดการ Layout และความ Responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้าฟอนต์ภาษาไทยน่ารักๆ (Mali และ Kanit) จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tomato-light': '#ff7b72',
+                        'tomato-main': '#ff5e57',
+                        'tomato-dark': '#e04841',
+                        'cream-bg': '#fff8f0',
+                        'cream-card': '#fdf3e7',
+                        'bag-brown': '#e6ccb2',
+                        'bag-dark': '#ddb892',
+                        'bag-border': '#b08968',
+                        'leaf-green': '#52b788',
+                        'leaf-dark': '#40916c',
+                    },
+                    fontFamily: {
+                        'cute': ['Mali', 'Kanit', 'sans-serif'],
+                        'body': ['Kanit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* พื้นหลังสีครีมและลายจุดสีแดงอ่อน */
+        body {
+            background-color: #fff8f0;
+            background-image: radial-gradient(#ff7b72 1.8px, transparent 1.8px);
+            background-size: 28px 28px;
+            font-family: 'Kanit', sans-serif;
+            color: #4a3525;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-cute {
+            font-family: 'Mali', cursive, sans-serif;
+        }
+
+        /* สไตล์ถุงกระดาษสีน้ำตาลอ่อน */
+        .paper-bag {
+            background-color: #e6ccb2;
+            border: 3px solid #b08968;
+            box-shadow: 0 12px 24px -6px rgba(176, 137, 104, 0.4), inset 0 -6px 0 rgba(176, 137, 104, 0.25);
+            position: relative;
+        }
+
+        /* รอยพับปากถุงกระดาษด้านบน */
+        .paper-bag-top {
+            background: repeating-linear-gradient(
+                -45deg,
+                #ddb892,
+                #ddb892 10px,
+                #e6ccb2 10px,
+                #e6ccb2 20px
+            );
+            border-bottom: 3px dashed #b08968;
+            clip-path: polygon(
+                0% 100%, 0% 0%, 10% 35%, 20% 0%, 30% 35%, 40% 0%, 50% 35%, 
+                60% 0%, 70% 35%, 80% 0%, 90% 35%, 100% 0%, 100% 100%
+            );
+        }
+
+        /* แอนิเมชันดุ๊กดิ๊กสำหรับน้องมะเขือเทศและเมล็ด */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .animate-pop-in {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .animate-wiggle {
+            animation: wiggle 2.5s ease-in-out infinite;
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+
+        /* ปุ่มกดสไตล์น่ารักมีมิติ */
+        .btn-tomato {
+            background: linear-gradient(180deg, #ff7b72 0%, #ff5e57 100%);
+            border: 3px solid #d6453d;
+            box-shadow: 0 5px 0 #d6453d, 0 8px 15px rgba(255, 94, 87, 0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-tomato:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #d6453d, 0 10px 20px rgba(255, 94, 87, 0.45);
+        }
+        .btn-tomato:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #d6453d, 0 3px 6px rgba(255, 94, 87, 0.3);
+        }
+
+        /* Input Styling */
+        .custom-input {
+            background-color: #fff8f0;
+            border: 2px solid #b08968;
+            transition: all 0.2s;
+        }
+        .custom-input:focus {
+            outline: none;
+            border-color: #ff5e57;
+            box-shadow: 0 0 0 3px rgba(255, 123, 114, 0.3);
+        }
+
+        /* พื้นดินสำหรับวางน้องมะเขือเทศ */
+        .soil-mound {
+            background: radial-gradient(ellipse at center, #8d6e63 0%, #6d4c41 100%);
+            box-shadow: 0 6px 0 #4e342e;
+        }
+
+        /* ปรับให้ตัวมะเขือเทศกดได้ชัดเจน */
+        .tomato-clickable {
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .tomato-clickable:hover {
+            transform: scale(1.06);
+        }
+        .tomato-clickable:active {
+            transform: scale(0.95);
+        }
+
+        /* แอนิเมชันดึ๋งเมื่อคลิกเมล็ด */
+        @keyframes seedBounce {
+            0% { transform: scale(1); }
+            30% { transform: scale(0.88, 1.12); }
+            60% { transform: scale(1.1, 0.92); }
+            100% { transform: scale(1); }
+        }
+        .animate-seed-bounce {
+            animation: seedBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* เอฟเฟกต์หยดน้ำมะเขือเทศกระจาย */
+        .juice-drop {
+            position: absolute;
+            border-radius: 50% 50% 50% 0;
+            pointer-events: none;
+            z-index: 30;
+            opacity: 0;
+            animation: juiceSplash var(--duration, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes juiceSplash {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4) rotate(var(--rot, 0deg));
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot, 0deg));
+                opacity: 0;
+            }
+        }
+
+        /* สไตล์พื้นที่มินิเกม Merge ToMaTo! */
+        .merge-canvas-wrap {
+            background-color: #fff8f0;
+            border: 3px solid #b08968;
+            box-shadow: inset 0 4px 10px rgba(176, 137, 104, 0.25);
+            touch-action: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        /* เอฟเฟกต์สีแดงเตือนเมื่อใกล้เลยเส้นขีดจำกัด */
+        @keyframes dangerPulse {
+            0%, 100% {
+                border-color: #ff5e57;
+                box-shadow: inset 0 0 22px rgba(255, 94, 87, 0.45), 0 0 12px rgba(255, 94, 87, 0.35);
+            }
+            50% {
+                border-color: #d62828;
+                box-shadow: inset 0 0 34px rgba(214, 40, 40, 0.7), 0 0 20px rgba(214, 40, 40, 0.55);
+            }
+        }
+        .merge-canvas-wrap.danger-warning {
+            animation: dangerPulse 0.65s ease-in-out infinite;
+        }
+        .bmi-tier-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .bmi-tier-btn:hover {
+            transform: translateY(-3px);
+        }
+        .bmi-tier-btn.active {
+            border-color: #ff5e57;
+            background-color: #fff8f0;
+            box-shadow: 0 0 0 3px rgba(255, 123, 114, 0.35);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 sm:p-6 md:p-8">
+
+    <!-- Header / ชื่อเว็บแอป -->
+    <header class="w-full max-w-5xl text-center mb-6 sm:mb-8">
+        <div class="inline-flex items-center justify-center gap-3 bg-white/90 backdrop-blur-sm px-6 py-3 rounded-full border-4 border-tomato-light shadow-lg">
+            <span class="text-3xl sm:text-4xl animate-wiggle inline-block">🍅</span>
+            <h1 class="text-2xl sm:text-4xl font-bold text-tomato-main tracking-wide font-cute">
+                ToMaTo! <span class="text-leaf-dark text-xl sm:text-3xl">BMI & TDEE</span>
+            </h1>
+        </div>
+        <p class="mt-3 text-sm sm:text-base font-medium text-[#7f5539] bg-cream-card/90 inline-block px-4 py-1 rounded-full border border-[#ddb892]">
+            กรอกวัตถุดิบในถุงกระดาษ เพื่อปลูกน้องมะเขือเทศของคุณกันเถอะ! 🌱
+        </p>
+    </header>
+
+    <!-- Main Container: แบ่ง 2 ฝั่ง (ซ้าย: ถุงกระดาษ / ขวา: น้องมะเขือเทศ) -->
+    <main class="w-full max-w-5xl flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+        <!-- ฝั่งซ้าย: ถุงกระดาษสีน้ำตาลอ่อน (ฟอร์มกรอกข้อมูล หรือ ผลลัพธ์พลังงานน้องเทศ TDEE) -->
+        <section class="lg:col-span-6 w-full flex flex-col items-center">
+            <div class="w-full max-w-md relative">
+                <!-- ปากถุงกระดาษหยักๆ -->
+                <div class="paper-bag-top h-8 w-full -mb-1 relative z-10"></div>
+                
+                <!-- ตัวถุงกระดาษ -->
+                <div class="paper-bag rounded-b-3xl p-6 sm:p-8 relative z-0">
+                    
+                    <!-- ข้อความแจ้งเตือน (ซ่อนไว้เป็นค่าเริ่มต้น จะแสดงเมื่อกรอกข้อมูลผิดพลาด) -->
+                    <div id="alertBox" class="hidden mb-5 bg-red-100 border-2 border-tomato-main text-tomato-dark p-3.5 rounded-2xl text-sm sm:text-base font-medium animate-pop-in flex items-start gap-2.5 shadow-sm">
+                        <span class="text-xl leading-none">🥺</span>
+                        <span id="alertMessage">อืม..ต้องการวัตถุดิบในการเติบโตมากกว่านี้นะ...</span>
+                    </div>
+
+                    <!-- ส่วนที่ 1: ฟอร์มกรอกข้อมูล -->
+                    <div id="inputSection" class="space-y-4">
+                        <div class="text-center border-b-2 border-dashed border-[#b08968] pb-3 mb-4">
+                            <h2 class="text-xl sm:text-2xl font-bold text-[#5c3d2e] font-cute">
+                                🛍️ ถุงวัตถุดิบปลูกน้องเทศ
+                            </h2>
+                            <p class="text-xs sm:text-sm text-[#7f5539] mt-1">
+                                ใส่ข้อมูลให้ครบเพื่อคำนวณ BMI & TDEE
+                            </p>
+                        </div>
+
+                        <form id="calcForm" class="space-y-4" novalidate>
+                            <!-- แถว น้ำหนัก และ ส่วนสูง -->
+                            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                                <div>
+                                    <label for="weight" class="block text-sm font-semibold text-[#5c3d2e] mb-1">น้ำหนัก (kg)</label>
+                                    <input type="number" id="weight" step="0.1" min="1" max="500" placeholder="เช่น 55"
+                                        class="custom-input w-full rounded-xl px-3.5 py-2.5 text-base font-medium text-[#4a3525]">
+                                </div>
+                                <div>
+                                    <label for="height" class="block text-sm font-semibold text-[#5c3d2e] mb-1">ส่วนสูง (cm)</label>
+                                    <input type="number" id="height" step="0.1" min="50" max="300" placeholder="เช่น 165"
+                                        class="custom-input w-full rounded-xl px-3.5 py-2.5 text-base font-medium text-[#4a3525]">
+                                </div>
+                            </div>
+
+                            <!-- แถว อายุ และ เพศ -->
+                            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                                <div>
+                                    <label for="age" class="block text-sm font-semibold text-[#5c3d2e] mb-1">อายุ (ปี)</label>
+                                    <input type="number" id="age" min="1" max="120" placeholder="เช่น 22"
+                                        class="custom-input w-full rounded-xl px-3.5 py-2.5 text-base font-medium text-[#4a3525]">
+                                </div>
+                                <div>
+                                    <label for="gender" class="block text-sm font-semibold text-[#5c3d2e] mb-1">เพศ (สำหรับสูตร)</label>
+                                    <select id="gender" class="custom-input w-full rounded-xl px-3 py-2.5 text-base font-medium text-[#4a3525]">
+                                        <option value="" disabled selected>เลือกเพศ</option>
+                                        <option value="female">หญิง</option>
+                                        <option value="male">ชาย</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- ระดับกิจกรรม 5 ระดับ -->
+                            <div>
+                                <label for="activity" class="block text-sm font-semibold text-[#5c3d2e] mb-1">ระดับกิจกรรมประจำวัน</label>
+                                <select id="activity" class="custom-input w-full rounded-xl px-3 py-2.5 text-sm sm:text-base font-medium text-[#4a3525]">
+                                    <option value="" disabled selected>เลือกระดับกิจกรรมของคุณ</option>
+                                    <option value="1.2">1. น้อยมาก / นั่งทำงานเป็นหลัก (x1.2)</option>
+                                    <option value="1.375">2. เบาๆ / ออกกำลังกาย 1-3 วัน/สัปดาห์ (x1.375)</option>
+                                    <option value="1.55">3. ปานกลาง / ออกกำลังกาย 3-5 วัน/สัปดาห์ (x1.55)</option>
+                                    <option value="1.725">4. หนัก / ออกกำลังกาย 6-7 วัน/สัปดาห์ (x1.725)</option>
+                                    <option value="1.9">5. หนักมาก / นักกีฬาหรือใช้แรงงาน (x1.9)</option>
+                                </select>
+                            </div>
+
+                            <!-- ปุ่ม เริ่มปลูก N' ToMaTo! -->
+                            <div class="pt-2">
+                                <button type="submit" class="btn-tomato w-full py-3.5 px-6 rounded-2xl text-white font-bold text-lg sm:text-xl font-cute flex items-center justify-center gap-2 cursor-pointer">
+                                    <span>🌱</span> เริ่มปลูก N' ToMaTo!
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ส่วนที่ 2: แสดงผลลัพธ์ TDEE (พลังงานน้องเทศ) จะแสดงแทนฟอร์มเมื่อคำนวณเสร็จ -->
+                    <div id="tdeeResultSection" class="hidden animate-pop-in space-y-4 text-center">
+                        <div class="border-b-2 border-dashed border-[#b08968] pb-3">
+                            <span class="inline-block bg-cream-bg text-tomato-main text-xs font-bold px-3 py-1 rounded-full border border-tomato-light mb-1">
+                                ผลการปลูกสำเร็จแล้ว! 🎉
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-[#5c3d2e] font-cute">
+                                พลังงานน้องเทศ
+                            </h2>
+                        </div>
+
+                        <!-- กล่องตัวเลข TDEE -->
+                        <div class="bg-cream-bg rounded-3xl p-5 border-3 border-tomato-light shadow-inner">
+                            <p class="text-sm font-medium text-[#7f5539] mb-1">พลังงานที่ควรได้รับต่อวัน (TDEE)</p>
+                            <div class="flex items-baseline justify-center gap-2">
+                                <span id="tdeeValue" class="text-4xl sm:text-5xl font-bold text-tomato-main font-cute">0</span>
+                                <span class="text-lg font-semibold text-[#7f5539]">kcal/วัน</span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-dashed border-[#ddb892] flex justify-around text-xs sm:text-sm text-[#5c3d2e]">
+                                <span>BMR: <strong id="bmrValue" class="text-tomato-dark">0</strong> kcal</span>
+                                <span>ตัวคูณ: <strong id="activityMult" class="text-leaf-dark">x1.2</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- แจ้งเตือนกรณีอายุต่ำกว่า 18 ปี -->
+                        <div id="ageWarningBox" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-800 p-3 rounded-2xl text-xs sm:text-sm text-left flex items-start gap-2">
+                            <span class="text-lg leading-none">⚠️</span>
+                            <span><strong>หมายเหตุ:</strong> คุณอายุต่ำกว่า 18 ปี สูตรคำนวณ BMI และ BMR นี้เหมาะสำหรับผู้ใหญ่อายุ 18 ปีขึ้นไป ผลลัพธ์จึงใช้เพื่อการอ้างอิงเบื้องต้นเท่านั้นนะครับ</span>
+                        </div>
+
+                        <!-- คำอธิบายสั้นๆ -->
+                        <div class="bg-white/70 rounded-2xl p-3.5 text-xs sm:text-sm text-[#5c3d2e] leading-relaxed text-left border border-[#ddb892]">
+                            <p id="tdeeDesc">คำอธิบายพลังงาน...</p>
+                        </div>
+
+                        <p class="text-xs text-[#7f5539] italic pt-1">
+                            💡 เคล็ดลับ: กดคลิกที่ตัวน้องมะเขือเทศฝั่งขวา เพื่อปลูกและคำนวณใหม่ได้นะ!
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ฝั่งขวา: แสดงผลเมล็ดมะเขือเทศ -> เปลี่ยนเป็นผลมะเขือเทศตามค่า BMI -->
+        <section class="lg:col-span-6 w-full flex flex-col items-center justify-center">
+            
+            <!-- กล่องคำพูดของน้องมะเขือเทศ -->
+            <div class="relative bg-white px-5 py-3 rounded-3xl border-3 border-tomato-light shadow-md mb-6 max-w-sm text-center animate-pop-in">
+                <p id="tomatoSpeech" class="font-cute font-bold text-base sm:text-lg text-[#5c3d2e]">
+                    "ยังเป็นเมล็ดอยู่เลย... กรอกข้อมูลในถุงให้เค้าหน่อยสิ! 🌱"
+                </p>
+                <!-- หางกล่องคำพูด -->
+                <div class="w-4 h-4 bg-white border-r-3 border-b-3 border-tomato-light transform rotate-45 absolute -bottom-2.5 left-1/2 -translate-x-1/2"></div>
+            </div>
+
+            <!-- พื้นที่แสดง SVG น้องมะเขือเทศ / เมล็ด -->
+            <div id="tomatoStage" class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+                <!-- SVG จะถูกแทรกและอัปเดตด้วย JavaScript -->
+                <div id="tomatoGraphic" class="w-full h-full flex items-center justify-center animate-float">
+                    <!-- ค่าเริ่มต้น: เมล็ดมะเขือเทศ -->
+                </div>
+                
+                <!-- พื้นดินรองรับด้านล่าง -->
+                <div class="soil-mound w-48 sm:w-56 h-8 rounded-[100%] absolute bottom-2 -z-10"></div>
+            </div>
+
+            <!-- ส่วนแสดงผล BMI ด้านล่างผลมะเขือเทศ (ซ่อนไว้จนกว่าจะคำนวณ) -->
+            <div id="bmiResultBox" class="hidden w-full max-w-sm mt-4 bg-white/95 backdrop-blur-sm rounded-3xl p-5 border-3 border-tomato-light shadow-lg text-center animate-pop-in">
+                <p class="text-sm font-medium text-[#7f5539]">ดัชนีมวลกาย (BMI) ของคุณ</p>
+                <div class="flex items-center justify-center gap-3 my-1">
+                    <span id="bmiValue" class="text-4xl font-bold text-tomato-main font-cute">0.00</span>
+                    <span id="bmiBadge" class="px-3 py-1 rounded-full text-sm font-bold text-white bg-leaf-green">สมส่วน</span>
+                </div>
+                <p id="bmiDesc" class="text-xs sm:text-sm text-[#5c3d2e] mt-2 leading-relaxed">
+                    คำอธิบายผลลัพธ์...
+                </p>
+                <button id="resetBtn" type="button" class="mt-4 text-xs sm:text-sm font-bold text-tomato-main hover:text-tomato-dark underline underline-offset-4 cursor-pointer">
+                    🔄 คลิกที่นี่ หรือคลิกที่น้องเทศเพื่อทำ BMI ใหม่
+                </button>
+                <!-- ปุ่มเข้าเล่นมินิเกม Merge ToMaTo! -->
+                <div class="mt-4 pt-3 border-t-2 border-dashed border-[#ddb892]">
+                    <button id="openMergeGameBtn" type="button" class="btn-tomato w-full py-2.5 px-4 rounded-2xl text-white font-bold text-base font-cute flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎮</span> เล่นมินิเกม Merge ToMaTo!
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- หน้าจอมินิเกม Merge ToMaTo! (แสดงทับเมื่อกดปุ่มเล่นเกม โดยไม่ลบผล BMI เดิม) -->
+    <section id="mergeGameModal" class="hidden w-full max-w-5xl flex-1 flex-col items-center animate-pop-in">
+        <!-- แถบด้านบน: ชื่อเกม คะแนน และปุ่มออกจากมินิเกมด้านขวา -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5 bg-white/90 px-4 py-2 rounded-2xl border-3 border-tomato-light shadow-sm">
+                <span class="text-2xl">🎮</span>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-tomato-main font-cute leading-tight">Merge ToMaTo!</h2>
+                    <p class="text-xs text-[#7f5539]">รวมเมล็ดและน้องเทศในถุงกระดาษ</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <div class="bg-white/90 px-3 sm:px-4 py-1.5 rounded-2xl border-2 border-[#ddb892] text-center shadow-sm">
+                    <span class="block text-[10px] text-[#7f5539] font-semibold leading-none">คะแนน</span>
+                    <span id="mergeScore" class="text-base sm:text-lg font-bold text-tomato-main font-cute">0</span>
+                </div>
+                <div class="bg-white/90 px-3 sm:px-4 py-1.5 rounded-2xl border-2 border-[#ddb892] text-center shadow-sm">
+                    <span class="block text-[10px] text-[#7f5539] font-semibold leading-none">สูงสุด</span>
+                    <span id="mergeBestScore" class="text-base sm:text-lg font-bold text-leaf-dark font-cute">0</span>
+                </div>
+                <button id="exitMergeGameBtn" type="button" class="btn-tomato px-3.5 sm:px-4 py-2 rounded-2xl text-white font-bold text-xs sm:text-sm font-cute flex items-center gap-1.5 cursor-pointer">
+                    <span>↩</span> กลับหน้าผล BMI
+                </button>
+            </div>
+        </div>
+
+        <!-- พื้นที่เล่นเกมในถุงกระดาษสีน้ำตาลอ่อน (ซ้าย: ชิ้นถัดไป / กลาง: ถุงกระดาษ) -->
+        <div class="w-full max-w-2xl flex flex-col sm:flex-row items-center sm:items-start justify-center gap-4 mb-5">
+            <!-- กล่องแสดงผลมะเขือเทศชิ้นถัดไปทางด้านซ้าย -->
+            <div class="w-full sm:w-32 bg-cream-card/95 border-3 border-[#b08968] rounded-3xl p-3 shadow-md flex sm:flex-col items-center justify-center gap-2 shrink-0 sm:mt-8">
+                <span class="text-xs font-bold text-[#5c3d2e] font-cute">ชิ้นถัดไป</span>
+                <div id="nextPiecePreview" class="w-16 h-16 bg-white/80 rounded-2xl border-2 border-[#ddb892] flex items-center justify-center shadow-inner">
+                    <!-- SVG ชิ้นถัดไปจะถูกอัปเดตด้วย JavaScript -->
+                </div>
+                <span id="nextPieceLabel" class="text-xs font-bold text-tomato-main text-center">🌱 เมล็ด</span>
+            </div>
+
+            <!-- ถุงกระดาษมินิเกม -->
+            <div class="w-full max-w-md relative">
+                <div class="paper-bag-top h-7 w-full -mb-1 relative z-10"></div>
+                <div class="paper-bag rounded-b-3xl p-4 sm:p-5 relative z-0">
+                    <div class="flex items-center justify-between text-xs text-[#5c3d2e] font-semibold mb-2 px-1">
+                        <span>👆 แตะหรือคลิกในถุงเพื่อหย่อนน้องเทศ</span>
+                        <button id="restartMergeBtn" type="button" class="underline hover:text-tomato-dark cursor-pointer">🔄 เริ่มใหม่</button>
+                    </div>
+                    <div id="mergeCanvasWrap" class="merge-canvas-wrap rounded-2xl overflow-hidden relative w-full aspect-[4/4.6]">
+                        <canvas id="mergeCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                        <!-- ป้ายแจ้งเตือนเมื่อแพ้และกำลังเริ่มใหม่ -->
+                        <div id="mergeGameOverToast" class="hidden absolute inset-0 bg-red-600/35 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+                            <div class="bg-white border-3 border-tomato-dark text-tomato-dark font-cute font-bold text-base sm:text-lg px-5 py-3 rounded-2xl shadow-lg animate-pop-in">
+                                💥 เลยเส้นแล้ว! เริ่มเกมใหม่...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- แถบเรียงลำดับมะเขือเทศแต่ละระดับ BMI ด้านล่างมินิเกม -->
+        <div class="w-full max-w-3xl bg-white/95 rounded-3xl p-4 sm:p-5 border-3 border-tomato-light shadow-lg">
+            <h3 class="text-sm sm:text-base font-bold text-[#5c3d2e] font-cute text-center mb-3">
+                🍅 ลำดับน้องเทศตาม BMI (คลิกแต่ละระดับเพื่อดูความเสี่ยงโรค)
+            </h3>
+            <div id="bmiTierList" class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5 mb-3">
+                <!-- สร้างปุ่มระดับทั้ง 6 ด้วย JavaScript -->
+            </div>
+            <!-- กล่องแสดงความเสี่ยงโรคเมื่อคลิกที่มะเขือเทศด้านล่าง -->
+            <div id="riskInfoBox" class="bg-cream-bg rounded-2xl p-3.5 border-2 border-[#ddb892] text-left">
+                <p id="riskInfoTitle" class="font-bold text-sm sm:text-base text-tomato-main font-cute mb-1">
+                    เลือกน้องเทศด้านบนเพื่อดูความเสี่ยงโรคของแต่ละ BMI
+                </p>
+                <p id="riskInfoDesc" class="text-xs sm:text-sm text-[#5c3d2e] leading-relaxed">
+                    ลองคลิกที่มะเขือเทศระดับ "ผอมมาก" ไปจนถึง "อ้วนมาก" เพื่อเรียนรู้ความเสี่ยงด้านสุขภาพและวิธีดูแลตัวเองนะครับ!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="w-full text-center mt-10 py-4 text-xs sm:text-sm text-[#7f5539] font-medium">
+        <p>สร้างด้วย ❤️ เพื่อสุขภาพที่ดี | <strong>ToMaTo! BMI & TDEE</strong> (สูตร Mifflin-St Jeor)</p>
+    </footer>
+
+    <!-- JavaScript ควบคุมการทำงานทั้งหมด -->
+    <script>
+        // ดึง Elements ที่ต้องใช้งาน
+        const calcForm = document.getElementById('calcForm');
+        const alertBox = document.getElementById('alertBox');
+        const alertMessage = document.getElementById('alertMessage');
+        const inputSection = document.getElementById('inputSection');
+        const tdeeResultSection = document.getElementById('tdeeResultSection');
+        const bmiResultBox = document.getElementById('bmiResultBox');
+        const ageWarningBox = document.getElementById('ageWarningBox');
+        const tomatoGraphic = document.getElementById('tomatoGraphic');
+        const tomatoSpeech = document.getElementById('tomatoSpeech');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // คลัง SVG สำหรับเมล็ดและน้องมะเขือเทศทั้ง 5 รูปแบบ
+        const tomatoSVGs = {
+            // 0. เมล็ดมะเขือเทศ (ยังไม่กรอกข้อมูล)
+            seed: `
+                <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-lg">
+                    <!-- ใบอ่อนเล็กๆ บนหัวเมล็ด -->
+                    <path d="M100 95 C95 75, 75 68, 70 78 C75 88, 92 92, 100 95 Z" fill="#52b788" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 95 C105 70, 125 65, 132 76 C125 88, 108 92, 100 95 Z" fill="#74c69d" stroke="#40916c" stroke-width="3"/>
+                    <!-- ตัวเมล็ด -->
+                    <path d="M100 92 C125 92, 135 125, 125 148 C115 168, 85 168, 75 148 C65 125, 75 92, 100 92 Z" fill="#f4d35e" stroke="#b08968" stroke-width="4"/>
+                    <!-- ไฮไลท์เมล็ด -->
+                    <ellipse cx="88" cy="118" rx="6" ry="12" transform="rotate(-15 88 118)" fill="#fff8f0" opacity="0.6"/>
+                    <!-- ตาใสแบ๊ว -->
+                    <circle cx="88" cy="132" r="4.5" fill="#4a3525"/>
+                    <circle cx="89.5" cy="130.5" r="1.5" fill="#fff"/>
+                    <circle cx="112" cy="132" r="4.5" fill="#4a3525"/>
+                    <circle cx="113.5" cy="130.5" r="1.5" fill="#fff"/>
+                    <!-- ปากเล็กๆ รอข้อมูล -->
+                    <path d="M95 142 Q100 146 105 142" fill="none" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 0.1 เมล็ดยิ้มมีความสุข
+            seedHappy: `
+                <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-lg">
+                    <path d="M100 95 C95 75, 75 68, 70 78 C75 88, 92 92, 100 95 Z" fill="#52b788" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 95 C105 70, 125 65, 132 76 C125 88, 108 92, 100 95 Z" fill="#74c69d" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 92 C125 92, 135 125, 125 148 C115 168, 85 168, 75 148 C65 125, 75 92, 100 92 Z" fill="#f4d35e" stroke="#b08968" stroke-width="4"/>
+                    <ellipse cx="88" cy="118" rx="6" ry="12" transform="rotate(-15 88 118)" fill="#fff8f0" opacity="0.6"/>
+                    <!-- แก้มชมพู -->
+                    <ellipse cx="80" cy="139" rx="5" ry="3" fill="#ff7b72" opacity="0.7"/>
+                    <ellipse cx="120" cy="139" rx="5" ry="3" fill="#ff7b72" opacity="0.7"/>
+                    <!-- ตายิ้มโค้งๆ -->
+                    <path d="M83 133 Q88 126 93 133" fill="none" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M107 133 Q112 126 117 133" fill="none" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                    <!-- ปากยิ้มกว้าง -->
+                    <path d="M92 141 Q100 152 108 141" fill="none" stroke="#4a3525" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 0.2 เมล็ดมึนงง
+            seedDizzy: `
+                <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-lg">
+                    <path d="M100 95 C95 75, 75 68, 70 78 C75 88, 92 92, 100 95 Z" fill="#52b788" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 95 C105 70, 125 65, 132 76 C125 88, 108 92, 100 95 Z" fill="#74c69d" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 92 C125 92, 135 125, 125 148 C115 168, 85 168, 75 148 C65 125, 75 92, 100 92 Z" fill="#f4d35e" stroke="#b08968" stroke-width="4"/>
+                    <ellipse cx="88" cy="118" rx="6" ry="12" transform="rotate(-15 88 118)" fill="#fff8f0" opacity="0.6"/>
+                    <!-- ดาววิ้งมึนงง -->
+                    <text x="128" y="96" font-size="18" fill="#ff7b72">💫</text>
+                    <!-- ตาหมุนๆ มึนงง -->
+                    <circle cx="88" cy="132" r="5" fill="none" stroke="#4a3525" stroke-width="2"/>
+                    <circle cx="88" cy="132" r="1.5" fill="#4a3525"/>
+                    <circle cx="112" cy="132" r="5" fill="none" stroke="#4a3525" stroke-width="2"/>
+                    <circle cx="112" cy="132" r="1.5" fill="#4a3525"/>
+                    <!-- ปากหยักมึน -->
+                    <path d="M93 144 Q96.5 140 100 144 Q103.5 148 107 144" fill="none" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 0.3 เมล็ดโกรธ
+            seedAngry: `
+                <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-lg">
+                    <path d="M100 95 C95 75, 75 68, 70 78 C75 88, 92 92, 100 95 Z" fill="#52b788" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 95 C105 70, 125 65, 132 76 C125 88, 108 92, 100 95 Z" fill="#74c69d" stroke="#40916c" stroke-width="3"/>
+                    <path d="M100 92 C125 92, 135 125, 125 148 C115 168, 85 168, 75 148 C65 125, 75 92, 100 92 Z" fill="#f4b95e" stroke="#b07248" stroke-width="4"/>
+                    <ellipse cx="88" cy="118" rx="6" ry="12" transform="rotate(-15 88 118)" fill="#fff8f0" opacity="0.5"/>
+                    <!-- สัญลักษณ์โกรธ -->
+                    <text x="126" y="102" font-size="18">💢</text>
+                    <!-- คิ้วขมวด -->
+                    <path d="M82 125 L94 129" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M118 125 L106 129" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="88" cy="134" r="3.5" fill="#4a3525"/>
+                    <circle cx="112" cy="134" r="3.5" fill="#4a3525"/>
+                    <!-- ปากบึ้ง -->
+                    <path d="M93 146 Q100 140 107 146" fill="none" stroke="#4a3525" stroke-width="2.8" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 1. ผอมมาก (เหี่ยวแห้ง หน้าตาดูอิดโรย)
+            veryUnderweight: `
+                <svg viewBox="0 0 200 200" class="w-52 h-52 sm:w-64 sm:h-64 drop-shadow-xl">
+                    <!-- ขั้วใบเหี่ยวๆ ตกๆ -->
+                    <path d="M100 58 C80 55, 72 78, 65 82 C75 72, 92 65, 100 58 Z" fill="#95a57a" stroke="#5d6b47" stroke-width="2.5"/>
+                    <path d="M100 58 C120 55, 128 78, 135 82 C125 72, 108 65, 100 58 Z" fill="#95a57a" stroke="#5d6b47" stroke-width="2.5"/>
+                    <path d="M100 58 L97 38" stroke="#5d6b47" stroke-width="5" stroke-linecap="round"/>
+                    <!-- ตัวมะเขือเทศเหี่ยวแห้ง หยักๆ -->
+                    <path d="M100 56 C125 56, 136 80, 128 100 C135 120, 128 145, 120 158 C110 172, 90 172, 80 158 C72 145, 65 120, 72 100 C64 80, 75 56, 100 56 Z" fill="#d96b63" stroke="#963d37" stroke-width="4"/>
+                    <!-- รอยเหี่ยว -->
+                    <path d="M78 100 Q85 110 80 122" fill="none" stroke="#963d37" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                    <path d="M122 100 Q115 110 120 122" fill="none" stroke="#963d37" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                    <!-- หน้าตาอิดโรย (ตาปรือ/กากบาทอ่อนแรง) -->
+                    <path d="M82 110 L92 115 M92 110 L82 115" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M108 110 L118 115 M118 110 L108 115" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- ปากสั่นๆ เศร้า -->
+                    <path d="M90 135 Q95 130 100 135 Q105 140 110 135" fill="none" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 2. ผอม (รูปร่างเรียวยาว หน้าตานิ่ง)
+            underweight: `
+                <svg viewBox="0 0 200 200" class="w-52 h-52 sm:w-64 sm:h-64 drop-shadow-xl">
+                    <!-- ขั้วใบ -->
+                    <path d="M100 48 C82 40, 75 52, 72 60 C82 54, 94 52, 100 48 Z" fill="#52b788" stroke="#40916c" stroke-width="2.5"/>
+                    <path d="M100 48 C118 40, 125 52, 128 60 C118 54, 106 52, 100 48 Z" fill="#74c69d" stroke="#40916c" stroke-width="2.5"/>
+                    <path d="M100 48 L100 28" stroke="#40916c" stroke-width="5" stroke-linecap="round"/>
+                    <!-- ตัวมะเขือเทศเรียวยาว -->
+                    <ellipse cx="100" cy="112" rx="34" ry="58" fill="#ff7b72" stroke="#c94a42" stroke-width="4"/>
+                    <ellipse cx="86" cy="82" rx="5" ry="16" transform="rotate(-12 86 82)" fill="#fff" opacity="0.45"/>
+                    <!-- หน้าตานิ่ง -->
+                    <circle cx="88" cy="106" r="4.5" fill="#4a3525"/>
+                    <circle cx="112" cy="106" r="4.5" fill="#4a3525"/>
+                    <line x1="90" y1="124" x2="110" y2="124" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 3. สมส่วน (กลมสมบูรณ์ หน้าตายิ้มแย้มแจ่มใส)
+            normal: `
+                <svg viewBox="0 0 200 200" class="w-56 h-56 sm:w-68 sm:h-68 drop-shadow-xl">
+                    <!-- ขั้วใบสดใส -->
+                    <path d="M100 52 C75 35, 60 55, 65 68 C78 58, 92 55, 100 52 Z" fill="#52b788" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 52 C125 35, 140 55, 135 68 C122 58, 108 55, 100 52 Z" fill="#74c69d" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 52 C88 30, 112 30, 100 52 Z" fill="#40916c" stroke="#2d6a4f" stroke-width="2.5"/>
+                    <path d="M100 50 Q105 32 110 28" fill="none" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+                    <!-- ตัวมะเขือเทศกลมสมบูรณ์ -->
+                    <circle cx="100" cy="112" r="62" fill="#ff5e57" stroke="#d6453d" stroke-width="4.5"/>
+                    <!-- ไฮไลท์แวววาว -->
+                    <ellipse cx="72" cy="84" rx="10" ry="18" transform="rotate(-32 72 84)" fill="#fff" opacity="0.5"/>
+                    <!-- แก้มชมพู -->
+                    <ellipse cx="72" cy="120" rx="8" ry="5" fill="#ff9f9b" opacity="0.8"/>
+                    <ellipse cx="128" cy="120" rx="8" ry="5" fill="#ff9f9b" opacity="0.8"/>
+                    <!-- ตาเป็นประกายยิ้มแย้ม -->
+                    <circle cx="82" cy="106" r="6" fill="#4a3525"/>
+                    <circle cx="84" cy="103.5" r="2.2" fill="#fff"/>
+                    <circle cx="118" cy="106" r="6" fill="#4a3525"/>
+                    <circle cx="120" cy="103.5" r="2.2" fill="#fff"/>
+                    <!-- ปากยิ้มกว้าง -->
+                    <path d="M88 122 Q100 138 112 122" fill="none" stroke="#4a3525" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 4. เริ่มอ้วน (ดูอ้วนขึ้น หน้าตาชิลๆ)
+            overweight: `
+                <svg viewBox="0 0 200 200" class="w-56 h-56 sm:w-68 sm:h-68 drop-shadow-xl">
+                    <!-- ขั้วใบ -->
+                    <path d="M100 58 C72 42, 58 60, 62 72 C76 62, 92 60, 100 58 Z" fill="#52b788" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 58 C128 42, 142 60, 138 72 C124 62, 108 60, 100 58 Z" fill="#74c69d" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 56 L100 38" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+                    <!-- ตัวมะเขือเทศอวบอ้วน -->
+                    <ellipse cx="100" cy="116" rx="74" ry="58" fill="#ff5e57" stroke="#d6453d" stroke-width="4.5"/>
+                    <ellipse cx="66" cy="88" rx="9" ry="15" transform="rotate(-38 66 88)" fill="#fff" opacity="0.45"/>
+                    <!-- หน้าตาชิลๆ (ใส่แว่นกันแดดเท่ๆ หรือตาหลับพริ้มชิลๆ) -->
+                    <path d="M72 108 Q82 102 92 108" fill="none" stroke="#4a3525" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M108 108 Q118 102 128 108" fill="none" stroke="#4a3525" stroke-width="3.5" stroke-linecap="round"/>
+                    <ellipse cx="64" cy="120" rx="8" ry="4.5" fill="#ff9f9b" opacity="0.7"/>
+                    <ellipse cx="136" cy="120" rx="8" ry="4.5" fill="#ff9f9b" opacity="0.7"/>
+                    <!-- ปากยิ้มชิลๆ -->
+                    <path d="M90 124 Q100 132 110 124" fill="none" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            `,
+            // 5. อ้วนมาก (อ้วนกลมโต หน้าตาดูอึดอัด มีเหงื่อตก)
+            obese: `
+                <svg viewBox="0 0 200 200" class="w-60 h-60 sm:w-72 sm:h-72 drop-shadow-xl">
+                    <!-- ขั้วใบ -->
+                    <path d="M100 62 C70 46, 56 64, 60 76 C76 66, 92 64, 100 62 Z" fill="#52b788" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 62 C130 46, 144 64, 140 76 C124 66, 108 64, 100 62 Z" fill="#74c69d" stroke="#2d6a4f" stroke-width="3"/>
+                    <path d="M100 60 L100 44" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+                    <!-- ตัวมะเขือเทศอ้วนมาก แน่นๆ -->
+                    <ellipse cx="100" cy="118" rx="86" ry="56" fill="#f04a42" stroke="#b8322b" stroke-width="4.5"/>
+                    <ellipse cx="58" cy="92" rx="8" ry="14" transform="rotate(-40 58 92)" fill="#fff" opacity="0.4"/>
+                    <!-- หยดเหงื่ออึดอัด -->
+                    <path d="M158 84 Q165 96 158 102 Q151 96 158 84 Z" fill="#72efdd" stroke="#0096c7" stroke-width="2"/>
+                    <!-- หน้าตาอึดอัด -->
+                    <path d="M70 108 L86 114" stroke="#4a3525" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M130 108 L114 114" stroke="#4a3525" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="78" cy="118" r="3.5" fill="#4a3525"/>
+                    <circle cx="122" cy="118" r="3.5" fill="#4a3525"/>
+                    <!-- ปากเม้ม/อึดอัด -->
+                    <path d="M88 134 Q94 128 100 134 Q106 140 112 134" fill="none" stroke="#4a3525" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            `
+        };
+
+        // เก็บลำดับอารมณ์ของเมล็ดเมื่อถูกคลิก
+        const seedMoods = [
+            { key: 'seedHappy', text: '"งื้อ~ ถูกจี้พุงแล้วเขินจังเลย! 🥰"' },
+            { key: 'seedDizzy', text: '"อุ๊ยๆ มึนหัวไปหมดแล้ววว อย่าจิ้มบ่อยสิ! 💫"' },
+            { key: 'seedAngry', text: '"จิ้มอยู่ได้! รีบกรอกข้อมูลในถุงให้เค้าโตสักทีสิ! 💢"' }
+        ];
+        let seedMoodIndex = 0;
+        let isResetting = false;
+
+        // ฟังก์ชันจัดการเมื่อคลิกที่ตัวเมล็ด
+        function handleSeedClick() {
+            const mood = seedMoods[seedMoodIndex];
+            tomatoGraphic.innerHTML = tomatoSVGs[mood.key];
+            tomatoSpeech.textContent = mood.text;
+
+            // ใส่แอนิเมชันเด้งดึ๋ง
+            tomatoGraphic.classList.remove('animate-seed-bounce');
+            void tomatoGraphic.offsetWidth;
+            tomatoGraphic.classList.add('animate-seed-bounce');
+
+            // วนลูปอารมณ์ถัดไป
+            seedMoodIndex = (seedMoodIndex + 1) % seedMoods.length;
+        }
+
+        // ฟังก์ชันสร้างเอฟเฟกต์น้ำมะเขือเทศกระจายออกจากตัวน้องมะเขือเทศ
+        function triggerJuiceSplash() {
+            const stage = document.getElementById('tomatoStage');
+            const dropCount = 18;
+            const colors = ['#ff5e57', '#ff7b72', '#e04841', '#ff9f9b', '#d6453d'];
+
+            for (let i = 0; i < dropCount; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'juice-drop';
+
+                // สุ่มขนาด มุม ระยะทาง และสี
+                const size = Math.random() * 14 + 8; // 8px - 22px
+                const angle = (Math.PI * 2 * i) / dropCount + (Math.random() * 0.4 - 0.2);
+                const distance = Math.random() * 110 + 70; // 70px - 180px
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                const rot = (angle * 180) / Math.PI + 135;
+                const duration = Math.random() * 0.4 + 0.55;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                drop.style.width = `${size}px`;
+                drop.style.height = `${size}px`;
+                drop.style.backgroundColor = color;
+                drop.style.left = '50%';
+                drop.style.top = '48%';
+                drop.style.setProperty('--tx', `${tx}px`);
+                drop.style.setProperty('--ty', `${ty}px`);
+                drop.style.setProperty('--rot', `${rot}deg`);
+                drop.style.setProperty('--duration', `${duration}s`);
+
+                stage.appendChild(drop);
+
+                // ลบหยดน้ำออกจาก DOM หลังจากแอนิเมชันจบ
+                setTimeout(() => {
+                    drop.remove();
+                }, duration * 1000 + 50);
+            }
+        }
+
+        // ฟังก์ชันแสดงและซ่อนกล่องแจ้งเตือน
+        function showAlert(message) {
+            alertMessage.textContent = message;
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            alertBox.classList.add('hidden');
+        }
+
+        // ฟังก์ชันเริ่มต้นแอป
+        function initApp() {
+            tomatoGraphic.innerHTML = tomatoSVGs.seed;
+            tomatoGraphic.classList.add('tomato-clickable');
+            tomatoGraphic.title = 'ลองคลิกที่เมล็ดดูสิ!';
+            tomatoGraphic.onclick = handleSeedClick;
+        }
+
+        // ฟังก์ชันรีเซ็ตกลับไปหน้ากรอกข้อมูล (ปลูกใหม่) พร้อมเอฟเฟกต์เด้งดึ๋งและหลับตา
+        function handleTomatoResetClick() {
+            if (isResetting) return;
+            isResetting = true;
+
+            // เปลี่ยนหน้าตาเป็นแบบหลับตาลงอย่างน่ารัก (แทนที่ตาด้วยเส้นโค้งหลับตา)
+            const svg = tomatoGraphic.querySelector('svg');
+            if (svg) {
+                const circles = svg.querySelectorAll('circle');
+                circles.forEach(c => {
+                    const cx = parseFloat(c.getAttribute('cx'));
+                    const cy = parseFloat(c.getAttribute('cy'));
+                    const r = parseFloat(c.getAttribute('r'));
+                    // ซ่อนวงกลมลูกตา (ไม่นับตัวมะเขือเทศวงใหญ่ที่มี r > 20)
+                    if (r && r < 20) {
+                        c.style.display = 'none';
+                        // เพิ่มเส้นหลับตาลงเฉพาะดวงตาหลัก (ไม่ใช่จุดไฮไลท์เล็กๆ)
+                        if (r >= 3) {
+                            const closedEye = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                            closedEye.setAttribute('d', `M${cx - 6} ${cy} Q${cx} ${cy + 5} ${cx + 6} ${cy}`);
+                            closedEye.setAttribute('fill', 'none');
+                            closedEye.setAttribute('stroke', '#4a3525');
+                            closedEye.setAttribute('stroke-width', '3.5');
+                            closedEye.setAttribute('stroke-linecap', 'round');
+                            svg.appendChild(closedEye);
+                        }
+                    }
+                });
+            }
+
+            // เล่นแอนิเมชันเด้งดึ๋ง
+            tomatoGraphic.classList.remove('animate-pop-in', 'animate-seed-bounce');
+            void tomatoGraphic.offsetWidth;
+            tomatoGraphic.classList.add('animate-seed-bounce');
+            tomatoSpeech.textContent = '"งึ้ด~ เดี๋ยวเค้ากลับไปเป็นเมล็ดให้นะ! 😴"';
+
+            // รอให้แอนิเมชันเด้งดึ๋งและหลับตาเล่นเสร็จก่อนค่อยรีเซ็ตกลับไปหน้าฟอร์ม
+            setTimeout(() => {
+                resetToForm();
+                isResetting = false;
+            }, 480);
+        }
+
+        // ฟังก์ชันรีเซ็ตกลับไปหน้ากรอกข้อมูล (ปลูกใหม่)
+        function resetToForm() {
+            inputSection.classList.remove('hidden');
+            tdeeResultSection.classList.add('hidden');
+            bmiResultBox.classList.add('hidden');
+            ageWarningBox.classList.add('hidden');
+            hideAlert();
+
+            seedMoodIndex = 0;
+            tomatoGraphic.innerHTML = tomatoSVGs.seed;
+            tomatoGraphic.classList.remove('animate-pop-in', 'animate-seed-bounce');
+            tomatoGraphic.classList.add('animate-float', 'tomato-clickable');
+            tomatoGraphic.title = 'ลองคลิกที่เมล็ดดูสิ!';
+            tomatoGraphic.onclick = handleSeedClick;
+
+            tomatoSpeech.textContent = '"ยังเป็นเมล็ดอยู่เลย... กรอกข้อมูลในถุงให้เค้าหน่อยสิ! 🌱"';
+        }
+
+        // Event เมื่อกดปุ่มรีเซ็ต
+        resetBtn.addEventListener('click', resetToForm);
+
+        // Event เมื่อกดส่งฟอร์ม "เริ่มปลูก N' ToMaTo!"
+        calcForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideAlert();
+
+            // ดึงค่าจากฟอร์ม
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value, 10);
+            const gender = document.getElementById('gender').value;
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            // ตรวจสอบความถูกต้องของข้อมูล
+            if (isNaN(weight) || weight <= 0 || isNaN(height) || height <= 0 || isNaN(age) || age <= 0 || !gender || isNaN(activity)) {
+                showAlert('อืม..ต้องการวัตถุดิบในการเติบโตมากกว่านี้นะ...');
+                return;
+            }
+
+            // 1. คำนวณ BMI = น้ำหนัก (kg) / [ส่วนสูง (cm) / 100]^2
+            const heightM = height / 100;
+            const bmi = weight / (heightM * heightM);
+
+            // 2. คำนวณ BMR ด้วยสูตร Mifflin - St Jeor
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            if (gender === 'male') {
+                bmr += 5;
+            } else {
+                bmr -= 161;
+            }
+
+            // 3. คำนวณ TDEE = BMR x ตัวคูณระดับกิจกรรม
+            const tdee = Math.round(bmr * activity);
+
+            // แปลผล BMI ตามเกณฑ์ผู้ใหญ่ (อ้างอิงเกณฑ์เอเชีย/ทั่วไปให้สอดคล้องกับ 5 ระดับ)
+            let category = '';
+            let badgeColor = '';
+            let svgKey = 'normal';
+            let speechText = '';
+            let bmiDescription = '';
+
+            if (bmi < 16.0) {
+                category = 'ผอมมาก';
+                badgeColor = 'bg-slate-500';
+                svgKey = 'veryUnderweight';
+                speechText = '"อ๊ะ.. เค้าเหี่ยวแห้งมากเลย เติมสารอาหารให้หน่อยนะ! 🥺"';
+                bmiDescription = 'น้ำหนักต่ำกว่าเกณฑ์มาก ควรเพิ่มพลังงานและสารอาหารที่มีประโยชน์ให้เพียงพอต่อร่างกาย';
+            } else if (bmi < 18.5) {
+                category = 'ผอม';
+                badgeColor = 'bg-sky-500';
+                svgKey = 'underweight';
+                speechText = '"เค้าดูผอมเพรียวไปนิดนะ.. กินของอร่อยเพิ่มอีกหน่อยมั้ย? 🍃"';
+                bmiDescription = 'น้ำหนักน้อยกว่าเกณฑ์ ควรทานอาหารให้ครบ 5 หมู่ และออกกำลังกายเสริมสร้างกล้ามเนื้อ';
+            } else if (bmi < 23.0) {
+                category = 'สมส่วน';
+                badgeColor = 'bg-leaf-green';
+                svgKey = 'normal';
+                speechText = '"เย้! เค้ากลมสมบูรณ์แข็งแรงสุดๆ ไปเลย! ✨"';
+                bmiDescription = 'ยอดเยี่ยมมาก! น้ำหนักอยู่ในเกณฑ์สมส่วน สุขภาพแข็งแรง รักษาสมดุลนี้ต่อไปนะ';
+            } else if (bmi < 27.5) {
+                category = 'เริ่มอ้วน';
+                badgeColor = 'bg-amber-500';
+                svgKey = 'overweight';
+                speechText = '"ชิลๆ กำลังอวบได้ที่เลย! แต่ขยับตัวอีกนิดก็ดีนะ 😎"';
+                bmiDescription = 'น้ำหนักเริ่มเกินเกณฑ์เล็กน้อย ลองควบคุมอาหารหวานมันเค็มและเพิ่มกิจกรรมระหว่างวันดูนะครับ';
+            } else {
+                category = 'อ้วนมาก';
+                badgeColor = 'bg-tomato-dark';
+                svgKey = 'obese';
+                speechText = '"อึ๊บ.. เค้าอ้วนกลมแน่นจนเริ่มอึดอัดแล้ว! 💦"';
+                bmiDescription = 'น้ำหนักเกินเกณฑ์มาก ควรปรับพฤติกรรมการกินและออกกำลังกายอย่างสม่ำเสมอเพื่อสุขภาพที่ดีในระยะยาว';
+            }
+
+            // อัปเดตผลลัพธ์ฝั่งซ้าย (พลังงานน้องเทศ TDEE)
+            document.getElementById('tdeeValue').textContent = tdee.toLocaleString('en-US');
+            document.getElementById('bmrValue').textContent = Math.round(bmr).toLocaleString('en-US');
+            document.getElementById('activityMult').textContent = 'x' + activity;
+            document.getElementById('tdeeDesc').textContent = `ร่างกายของคุณต้องการพลังงานพื้นฐาน (BMR) ประมาณ ${Math.round(bmr).toLocaleString('en-US')} kcal/วัน และเมื่อรวมกับกิจกรรมประจำวัน ควรได้รับพลังงานรวมประมาณ ${tdee.toLocaleString('en-US')} kcal/วัน เพื่อรักษาน้ำหนักปัจจุบันครับ`;
+
+            // ตรวจสอบอายุต่ำกว่า 18 ปี
+            if (age < 18) {
+                ageWarningBox.classList.remove('hidden');
+            } else {
+                ageWarningBox.classList.add('hidden');
+            }
+
+            // สลับหน้าจอฝั่งซ้ายจากฟอร์มเป็นผลลัพธ์ TDEE
+            inputSection.classList.add('hidden');
+            tdeeResultSection.classList.remove('hidden');
+
+            // อัปเดตผลลัพธ์ฝั่งขวา (น้องมะเขือเทศ + ค่า BMI)
+            tomatoSpeech.textContent = speechText;
+            tomatoGraphic.innerHTML = tomatoSVGs[svgKey];
+            tomatoGraphic.classList.remove('animate-float', 'animate-seed-bounce');
+            tomatoGraphic.classList.add('animate-pop-in', 'tomato-clickable');
+            tomatoGraphic.title = 'คลิกที่ตัวน้องมะเขือเทศเพื่อปลูกและทำ BMI ใหม่';
+            tomatoGraphic.onclick = handleTomatoResetClick;
+
+            // เล่นเอฟเฟกต์น้ำมะเขือเทศกระจายออกมา!
+            triggerJuiceSplash();
+
+            document.getElementById('bmiValue').textContent = bmi.toFixed(2);
+            const bmiBadge = document.getElementById('bmiBadge');
+            bmiBadge.textContent = category;
+            bmiBadge.className = `px-3 py-1 rounded-full text-sm font-bold text-white ${badgeColor}`;
+            document.getElementById('bmiDesc').textContent = bmiDescription;
+            bmiResultBox.classList.remove('hidden');
+        });
+
+        // เริ่มต้นแอปเมื่อโหลดหน้าเว็บเสร็จ
+        initApp();
+
+        /* =========================================================
+         * ระบบมินิเกม Merge ToMaTo! และข้อมูลความเสี่ยงโรคของแต่ละ BMI
+         * ========================================================= */
+        const mainAppContainer = document.querySelector('main');
+        const mergeGameModal = document.getElementById('mergeGameModal');
+        const openMergeGameBtn = document.getElementById('openMergeGameBtn');
+        const exitMergeGameBtn = document.getElementById('exitMergeGameBtn');
+        const restartMergeBtn = document.getElementById('restartMergeBtn');
+        const mergeCanvas = document.getElementById('mergeCanvas');
+        const mergeCtx = mergeCanvas.getContext('2d');
+        const mergeScoreEl = document.getElementById('mergeScore');
+        const mergeBestScoreEl = document.getElementById('mergeBestScore');
+        const nextPieceLabel = document.getElementById('nextPieceLabel');
+        const nextPiecePreview = document.getElementById('nextPiecePreview');
+        const mergeCanvasWrap = document.getElementById('mergeCanvasWrap');
+        const mergeGameOverToast = document.getElementById('mergeGameOverToast');
+        const bmiTierList = document.getElementById('bmiTierList');
+        const riskInfoTitle = document.getElementById('riskInfoTitle');
+        const riskInfoDesc = document.getElementById('riskInfoDesc');
+
+        // ข้อมูลระดับทั้ง 6 (เมล็ด -> ผอมมาก -> ผอม -> สมส่วน -> เริ่มอ้วน -> อ้วนมาก)
+        const MERGE_TIERS = [
+            {
+                id: 0,
+                name: 'เมล็ด',
+                bmiRange: 'เริ่มต้น',
+                svgKey: 'seed',
+                emoji: '🌱',
+                radius: 18,
+                color: '#f4d35e',
+                stroke: '#b08968',
+                score: 0,
+                riskTitle: '🌱 เมล็ดมะเขือเทศ (ยังไม่โต)',
+                riskDesc: 'ยังไม่สามารถประเมินความเสี่ยงโรคได้ ลองรวมเมล็ด 2 ชิ้นเข้าด้วยกันเพื่อเติบโตเป็นน้องเทศระดับถัดไป หรือกรอกข้อมูลในถุงเพื่อเช็ค BMI ของคุณครับ!'
+            },
+            {
+                id: 1,
+                name: 'ผอมมาก',
+                bmiRange: '< 16.0',
+                svgKey: 'veryUnderweight',
+                emoji: '🥀',
+                radius: 24,
+                color: '#d96b63',
+                stroke: '#963d37',
+                score: 10,
+                riskTitle: '🥀 ผอมมาก (BMI < 16.0) - เสี่ยงขาดสารอาหาร',
+                riskDesc: 'มีความเสี่ยงต่อภาวะขาดสารอาหาร โลหิตจาง ภูมิคุ้มกันต่ำ อ่อนเพลียง่าย และกระดูกบาง ควรปรึกษาแพทย์หรือนักโภชนาการเพื่อเพิ่มน้ำหนักอย่างปลอดภัย'
+            },
+            {
+                id: 2,
+                name: 'ผอม',
+                bmiRange: '16.0 - 18.4',
+                svgKey: 'underweight',
+                emoji: '🍃',
+                radius: 30,
+                color: '#ff9b94',
+                stroke: '#c94a42',
+                score: 25,
+                riskTitle: '🍃 ผอม (BMI 16.0 - 18.4) - น้ำหนักน้อยกว่าเกณฑ์',
+                riskDesc: 'อาจมีความเสี่ยงติดเชื้อได้ง่ายกว่าปกติ กล้ามเนื้อน้อย หรือพักฟื้นช้าเมื่อเจ็บป่วย ควรรับประทานอาหารครบ 5 หมู่ให้เพียงพอและออกกำลังกายเสริมกล้ามเนื้อ'
+            },
+            {
+                id: 3,
+                name: 'สมส่วน',
+                bmiRange: '18.5 - 22.9',
+                svgKey: 'normal',
+                emoji: '🍅',
+                radius: 38,
+                color: '#ff5e57',
+                stroke: '#d6453d',
+                score: 50,
+                riskTitle: '🍅 สมส่วน (BMI 18.5 - 22.9) - ความเสี่ยงต่ำที่สุด',
+                riskDesc: 'ยอดเยี่ยมมาก! ความเสี่ยงต่อโรคเรื้อรัง เช่น เบาหวาน ความดันโลหิตสูง และโรคหัวใจอยู่ในระดับต่ำ ควรรักษาสมดุลการกินและการออกกำลังกายต่อไป'
+            },
+            {
+                id: 4,
+                name: 'เริ่มอ้วน',
+                bmiRange: '23.0 - 27.4',
+                svgKey: 'overweight',
+                emoji: '😎',
+                radius: 46,
+                color: '#f77f00',
+                stroke: '#c95c00',
+                score: 100,
+                riskTitle: '😎 เริ่มอ้วน (BMI 23.0 - 27.4) - ความเสี่ยงเริ่มเพิ่มขึ้น',
+                riskDesc: 'เริ่มมีความเสี่ยงต่อภาวะไขมันในเลือดสูง ความดันโลหิตสูง ไขมันพอกตับ และข้อเข่าเสื่อม ควรลดหวานมันเค็มและเพิ่มกิจกรรมทางกายสม่ำเสมอ'
+            },
+            {
+                id: 5,
+                name: 'อ้วนมาก',
+                bmiRange: '≥ 27.5',
+                svgKey: 'obese',
+                emoji: '💦',
+                radius: 56,
+                color: '#d62828',
+                stroke: '#8c1616',
+                score: 200,
+                riskTitle: '💦 อ้วนมาก (BMI ≥ 27.5) - ความเสี่ยงสูงต่อโรคเรื้อรัง',
+                riskDesc: 'มีความเสี่ยงสูงต่อโรคเบาหวานชนิดที่ 2 โรคหัวใจและหลอดเลือด ความดันโลหิตสูง ภาวะหยุดหายใจขณะหลับ และข้อเสื่อม ควรปรับพฤติกรรมอย่างจริงจังหรือปรึกษาแพทย์'
+            }
+        ];
+
+        // แปลง SVG น้องมะเขือเทศจากหน้า BMI ให้เป็น Image เพื่อนำมาวาดบน Canvas ของเกม
+        const mergeImages = {};
+        function preloadMergeImages() {
+            MERGE_TIERS.forEach((tier) => {
+                const rawSvg = tomatoSVGs[tier.svgKey];
+                if (!rawSvg) return;
+                // เติม xmlns ให้ SVG เพื่อให้โหลดเป็น Image บน Canvas ได้ทุกเบราว์เซอร์
+                const svgWithXmlns = rawSvg.includes('xmlns=')
+                    ? rawSvg.trim()
+                    : rawSvg.trim().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+                const img = new Image();
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgWithXmlns);
+                mergeImages[tier.svgKey] = img;
+            });
+        }
+        preloadMergeImages();
+
+        // สถานะของเกม Merge
+        let mergePieces = [];
+        let mergeScore = 0;
+        let mergeBestScore = parseInt(localStorage.getItem('tomato_merge_best') || '0', 10);
+        let nextDropTier = 0;
+        let mergeAnimId = null;
+        let dropCooldown = false;
+        let aimX = 160;
+        let gameCanvasWidth = 320;
+        let gameCanvasHeight = 368;
+        let isNearLimit = false;
+        let isResettingMerge = false;
+        const LIMIT_LINE_Y = 78; // ระยะเส้นขีดจำกัดจากด้านบนถุง
+
+        // สร้างแถบปุ่มระดับ BMI ด้านล่างมินิเกม (ใช้รูป SVG มะเขือเทศเดียวกับหน้า BMI)
+        function renderBmiTierButtons() {
+            bmiTierList.innerHTML = '';
+            MERGE_TIERS.forEach((tier, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bmi-tier-btn bg-cream-card border-2 border-[#ddb892] rounded-2xl p-2 flex flex-col items-center justify-center cursor-pointer';
+                const miniSvg = tomatoSVGs[tier.svgKey].replace(/w-\d+ h-\d+ sm:w-\d+ sm:h-\d+/g, 'w-11 h-11');
+                btn.innerHTML = `
+                    <div class="w-11 h-11 flex items-center justify-center mb-1">${miniSvg}</div>
+                    <span class="text-xs font-bold text-[#5c3d2e]">${tier.name}</span>
+                    <span class="text-[10px] text-[#7f5539]">${tier.bmiRange}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.bmi-tier-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    riskInfoTitle.textContent = tier.riskTitle;
+                    riskInfoDesc.textContent = tier.riskDesc;
+                });
+                bmiTierList.appendChild(btn);
+                if (idx === 3) btn.classList.add('active');
+            });
+            riskInfoTitle.textContent = MERGE_TIERS[3].riskTitle;
+            riskInfoDesc.textContent = MERGE_TIERS[3].riskDesc;
+        }
+
+        function resizeMergeCanvas() {
+            const rect = mergeCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            gameCanvasWidth = rect.width;
+            gameCanvasHeight = rect.height;
+            mergeCanvas.width = rect.width;
+            mergeCanvas.height = rect.height;
+            aimX = Math.max(24, Math.min(gameCanvasWidth - 24, aimX));
+        }
+
+        function updateMergeScoreUI() {
+            mergeScoreEl.textContent = mergeScore;
+            if (mergeScore > mergeBestScore) {
+                mergeBestScore = mergeScore;
+                localStorage.setItem('tomato_merge_best', String(mergeBestScore));
+            }
+            mergeBestScoreEl.textContent = mergeBestScore;
+        }
+
+        function pickNextPiece() {
+            // สุ่มเฉพาะเมล็ด (0) และผอมมาก (1) เพื่อให้รวมสนุก
+            nextDropTier = Math.random() < 0.7 ? 0 : 1;
+            const t = MERGE_TIERS[nextDropTier];
+            nextPieceLabel.textContent = `${t.emoji} ${t.name}`;
+            if (nextPiecePreview) {
+                nextPiecePreview.innerHTML = tomatoSVGs[t.svgKey].replace(/w-\d+ h-\d+ sm:w-\d+ sm:h-\d+/g, 'w-14 h-14');
+            }
+        }
+
+        function resetMergeGame() {
+            mergePieces = [];
+            mergeScore = 0;
+            isNearLimit = false;
+            isResettingMerge = false;
+            if (mergeCanvasWrap) mergeCanvasWrap.classList.remove('danger-warning');
+            if (mergeGameOverToast) mergeGameOverToast.classList.add('hidden');
+            updateMergeScoreUI();
+            pickNextPiece();
+        }
+
+        function dropPieceAt(x) {
+            if (dropCooldown || isResettingMerge) return;
+            dropCooldown = true;
+            const tier = MERGE_TIERS[nextDropTier];
+            const safeX = Math.max(tier.radius + 4, Math.min(gameCanvasWidth - tier.radius - 4, x));
+            mergePieces.push({
+                x: safeX,
+                y: tier.radius + 14,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: 1,
+                tier: nextDropTier,
+                radius: tier.radius,
+                merged: false,
+                age: 0 // นับเวลาตั้งแต่หย่อนลงมา เพื่อไม่ให้ชนเส้นตอนเพิ่งปล่อย
+            });
+            pickNextPiece();
+            setTimeout(() => { dropCooldown = false; }, 220);
+        }
+
+        function triggerMergeGameOver() {
+            if (isResettingMerge) return;
+            isResettingMerge = true;
+            if (mergeCanvasWrap) mergeCanvasWrap.classList.add('danger-warning');
+            if (mergeGameOverToast) mergeGameOverToast.classList.remove('hidden');
+            setTimeout(() => {
+                resetMergeGame();
+            }, 950);
+        }
+
+        function stepMergePhysics() {
+            if (isResettingMerge) return;
+            const gravity = 0.42;
+            const damping = 0.72;
+
+            for (let p of mergePieces) {
+                p.age = (p.age || 0) + 1;
+                p.vy += gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.99;
+
+                // ขอบถุงด้านซ้าย-ขวา
+                if (p.x - p.radius < 0) {
+                    p.x = p.radius;
+                    p.vx = Math.abs(p.vx) * damping;
+                } else if (p.x + p.radius > gameCanvasWidth) {
+                    p.x = gameCanvasWidth - p.radius;
+                    p.vx = -Math.abs(p.vx) * damping;
+                }
+                // ก้นถุง
+                if (p.y + p.radius > gameCanvasHeight) {
+                    p.y = gameCanvasHeight - p.radius;
+                    p.vy = -Math.abs(p.vy) * 0.25;
+                    p.vx *= 0.92;
+                }
+            }
+
+            // ตรวจการชนและการรวมร่าง (Merge)
+            const toAdd = [];
+            for (let i = 0; i < mergePieces.length; i++) {
+                const a = mergePieces[i];
+                if (a.merged) continue;
+                for (let j = i + 1; j < mergePieces.length; j++) {
+                    const b = mergePieces[j];
+                    if (b.merged) continue;
+
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = a.radius + b.radius;
+
+                    if (dist < minDist) {
+                        // ถ้าระดับเดียวกันและยังไม่ถึงระดับสูงสุด (อ้วนมาก = 5) ให้รวมกัน!
+                        if (a.tier === b.tier && a.tier < MERGE_TIERS.length - 1) {
+                            a.merged = true;
+                            b.merged = true;
+                            const nextTier = a.tier + 1;
+                            const nt = MERGE_TIERS[nextTier];
+                            toAdd.push({
+                                x: (a.x + b.x) / 2,
+                                y: (a.y + b.y) / 2,
+                                vx: 0,
+                                vy: -2.2,
+                                tier: nextTier,
+                                radius: nt.radius,
+                                merged: false
+                            });
+                            mergeScore += nt.score;
+                            updateMergeScoreUI();
+                            break;
+                        } else if (dist > 0.01) {
+                            // ผลักออกจากกัน
+                            const overlap = (minDist - dist) / 2;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            a.x -= nx * overlap;
+                            a.y -= ny * overlap;
+                            b.x += nx * overlap;
+                            b.y += ny * overlap;
+                            a.vx -= nx * 0.2;
+                            b.vx += nx * 0.2;
+                        }
+                    }
+                }
+            }
+
+            if (toAdd.length > 0) {
+                mergePieces = mergePieces.filter(p => !p.merged).concat(toAdd);
+            }
+
+            // ตรวจสอบเส้นขีดจำกัด (นับเฉพาะชิ้นที่หย่อนลงมาแล้วเกิน ~45 เฟรม เพื่อไม่ให้จับตอนกำลังตกลงมา)
+            let near = false;
+            let crossed = false;
+            for (const p of mergePieces) {
+                if ((p.age || 0) < 45) continue;
+                const topY = p.y - p.radius;
+                if (topY < LIMIT_LINE_Y) {
+                    crossed = true;
+                    break;
+                }
+                if (topY < LIMIT_LINE_Y + 42) {
+                    near = true;
+                }
+            }
+            isNearLimit = near || crossed;
+            if (mergeCanvasWrap) {
+                mergeCanvasWrap.classList.toggle('danger-warning', isNearLimit);
+            }
+            if (crossed) {
+                triggerMergeGameOver();
+            }
+        }
+
+        function drawMergeCanvas() {
+            mergeCtx.clearRect(0, 0, gameCanvasWidth, gameCanvasHeight);
+
+            // วาดเส้นขีดจำกัดด้านบน (เปลี่ยนเป็นสีแดงเข้มเมื่อใกล้เลยเส้น)
+            mergeCtx.save();
+            mergeCtx.strokeStyle = isNearLimit ? '#d62828' : 'rgba(255, 94, 87, 0.65)';
+            mergeCtx.lineWidth = isNearLimit ? 3.5 : 2;
+            mergeCtx.setLineDash([8, 6]);
+            mergeCtx.beginPath();
+            mergeCtx.moveTo(0, LIMIT_LINE_Y);
+            mergeCtx.lineTo(gameCanvasWidth, LIMIT_LINE_Y);
+            mergeCtx.stroke();
+            mergeCtx.restore();
+
+            // เส้นเล็งและตัวอย่างชิ้นที่จะหย่อนด้านบน
+            const nextT = MERGE_TIERS[nextDropTier];
+            mergeCtx.save();
+            mergeCtx.strokeStyle = 'rgba(255, 123, 114, 0.45)';
+            mergeCtx.setLineDash([5, 5]);
+            mergeCtx.beginPath();
+            mergeCtx.moveTo(aimX, 18);
+            mergeCtx.lineTo(aimX, gameCanvasHeight);
+            mergeCtx.stroke();
+            mergeCtx.restore();
+
+            mergeCtx.save();
+            mergeCtx.globalAlpha = 0.7;
+            drawPieceCircle(aimX, nextT.radius + 6, nextT);
+            mergeCtx.restore();
+
+            // วาดทุกชิ้นในถุง
+            for (const p of mergePieces) {
+                drawPieceCircle(p.x, p.y, MERGE_TIERS[p.tier]);
+            }
+        }
+
+        function drawPieceCircle(x, y, tier) {
+            const img = mergeImages[tier.svgKey];
+            if (img && img.complete && img.naturalWidth > 0) {
+                // วาดรูป SVG น้องมะเขือเทศให้พอดีกับวงกลมชน (scale เพิ่มเล็กน้อยเพื่อให้ตัวมะเขือเทศเต็มวง)
+                const drawSize = tier.radius * 2.55;
+                mergeCtx.drawImage(img, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+            } else {
+                // กรณีรูปยังโหลดไม่เสร็จ ให้วาดวงกลมสีสำรอง
+                mergeCtx.beginPath();
+                mergeCtx.arc(x, y, tier.radius, 0, Math.PI * 2);
+                mergeCtx.fillStyle = tier.color;
+                mergeCtx.fill();
+                mergeCtx.lineWidth = 3;
+                mergeCtx.strokeStyle = tier.stroke;
+                mergeCtx.stroke();
+            }
+        }
+
+        function mergeLoop() {
+            stepMergePhysics();
+            drawMergeCanvas();
+            mergeAnimId = requestAnimationFrame(mergeLoop);
+        }
+
+        function getCanvasPointerX(evt) {
+            const rect = mergeCanvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            return clientX - rect.left;
+        }
+
+        // รองรับทั้งเมาส์และหน้าจอสัมผัส
+        mergeCanvas.addEventListener('mousemove', (e) => {
+            aimX = getCanvasPointerX(e);
+        });
+        mergeCanvas.addEventListener('click', (e) => {
+            aimX = getCanvasPointerX(e);
+            dropPieceAt(aimX);
+        });
+        mergeCanvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            aimX = getCanvasPointerX(e);
+        }, { passive: false });
+        mergeCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            aimX = getCanvasPointerX(e);
+        }, { passive: false });
+        mergeCanvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            dropPieceAt(aimX);
+        }, { passive: false });
+
+        // เปิดมินิเกม Merge ToMaTo!
+        openMergeGameBtn.addEventListener('click', () => {
+            mainAppContainer.classList.add('hidden');
+            mergeGameModal.classList.remove('hidden');
+            mergeGameModal.classList.add('flex');
+            renderBmiTierButtons();
+            updateMergeScoreUI();
+            if (mergePieces.length === 0) pickNextPiece();
+            requestAnimationFrame(() => {
+                resizeMergeCanvas();
+                if (!mergeAnimId) mergeLoop();
+            });
+        });
+
+        // ออกจากมินิเกม กลับไปหน้าผล BMI เดิม
+        exitMergeGameBtn.addEventListener('click', () => {
+            if (mergeAnimId) {
+                cancelAnimationFrame(mergeAnimId);
+                mergeAnimId = null;
+            }
+            mergeGameModal.classList.add('hidden');
+            mergeGameModal.classList.remove('flex');
+            mainAppContainer.classList.remove('hidden');
+        });
+
+        restartMergeBtn.addEventListener('click', resetMergeGame);
+        window.addEventListener('resize', () => {
+            if (!mergeGameModal.classList.contains('hidden')) {
+                resizeMergeCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
